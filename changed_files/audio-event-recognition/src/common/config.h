@@ -28,6 +28,7 @@ typedef struct {
 	char mic_name[AER_NAME_MAX];
 	/* [inference] */
 	char model_path[AER_PATH_MAX];
+	char quantized_model_path[AER_PATH_MAX];	/* used by "aer optimize" */
 	int num_threads;
 	/* [detector] */
 	int cooldown_sec;

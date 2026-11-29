@@ -11,7 +11,6 @@ SERVICES=$(echo $UNITS | tr ' ' '\n' | grep '\.service$')
 # optimize: drop-in for the inference module (quantized model, mlockall,
 # XNNPACK)
 OPT_DROPIN=/etc/systemd/system/aer-inference.service.d/60-aer-optimize.conf
-QUANT_MODEL=/opt/audio-event/yamnet_quantized.tflite
 
 if [ "$(id -u)" != 0 ] && [ "$1" != status ] && [ "$1" != log ]; then
 	exec sudo "$0" "$@"
@@ -45,9 +44,9 @@ status)
 	cpu-partition status
 	rt-sched status
 	if [ -f "$OPT_DROPIN" ]; then
-		echo "inference: quantized model, mlockall, XNNPACK"
+		echo "inference: quantized_model_path from config.ini, mlockall, XNNPACK"
 	else
-		echo "inference: model from config.ini, no mlockall, built-in kernels"
+		echo "inference: model_path from config.ini, no mlockall, built-in kernels"
 	fi
 	pid=$(systemctl show -P MainPID aer-inference.service)
 	if [ "${pid:-0}" != 0 ]; then
@@ -55,15 +54,16 @@ status)
 	fi
 	;;
 optimize)
-	# Inference with the quantized model through XNNPACK, its memory locked
-	# (mlockall) and SCHED_FIFO. All AER services (inference included) on
+	# Inference with the quantized model
+	# through XNNPACK, its memory locked (mlockall) and
+	# SCHED_FIFO. All AER services (inference included) on
 	# CPUs 1-3; every other process and the interrupts on CPU 0.
 	# Immediate and kept across reboots.
 	mkdir -p "${OPT_DROPIN%/*}"
 	printf '%s\n' \
 		'# Created by "aer optimize"; removed by "aer default"' \
 		'[Service]' \
-		"Environment=AER_INFERENCE_MODEL=$QUANT_MODEL" \
+		'Environment=AER_INFERENCE_QUANTIZED=1' \
 		'Environment=AER_INFERENCE_MLOCKALL=1' \
 		'Environment=AER_INFERENCE_XNNPACK=1' \
 		'LimitMEMLOCK=infinity' > "$OPT_DROPIN"
@@ -74,7 +74,7 @@ optimize)
 	cpu-partition --isolated 1-3 --housekeeping 0 apply $SERVICES
 	;;
 default)
-	# undo optimize: model from config.ini without mlockall or XNNPACK, any process
+	# undo optimize: model_path from config.ini without mlockall or XNNPACK, any process
 	# and interrupt on any CPU, and normal (SCHED_OTHER) scheduling
 	rm -f "$OPT_DROPIN"
 	rmdir "${OPT_DROPIN%/*}" 2>/dev/null

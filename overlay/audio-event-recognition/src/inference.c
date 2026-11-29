@@ -11,7 +11,8 @@
  *
  * Optional overrides from the environment (set by "aer optimize" through a
  * systemd drop-in, unset normally):
- *   AER_INFERENCE_MODEL=<path>  load this model instead of model_path
+ *   AER_INFERENCE_QUANTIZED=1   load quantized_model_path instead of
+ *                               model_path
  *   AER_INFERENCE_MLOCKALL=1    lock all current and future memory in RAM
  *                               (needs LimitMEMLOCK=infinity)
  *   AER_INFERENCE_XNNPACK=1     run the model through the XNNPACK delegate
@@ -283,7 +284,7 @@ int main(int argc, char **argv)
 	msg_scores_t out;
 	server_t *server;
 	model_t *model;
-	const char *model_path, *mlock_env, *xnnpack_env;
+	const char *model_path, *quantized_env, *mlock_env, *xnnpack_env;
 	FILE *latency_log;
 	long long total_us = 0;
 	int runs = 0;
@@ -294,11 +295,13 @@ int main(int argc, char **argv)
 
 	xnnpack_env = getenv("AER_INFERENCE_XNNPACK");
 	use_xnnpack = xnnpack_env && !strcmp(xnnpack_env, "1");
-	model_path = getenv("AER_INFERENCE_MODEL");
-	if (model_path && *model_path)
-		fprintf(stderr, "model overridden by AER_INFERENCE_MODEL\n");
-	else
+	quantized_env = getenv("AER_INFERENCE_QUANTIZED");
+	if (quantized_env && !strcmp(quantized_env, "1")) {
+		model_path = config.quantized_model_path;
+		fprintf(stderr, "quantized model (AER_INFERENCE_QUANTIZED)\n");
+	} else {
 		model_path = config.model_path;
+	}
 	model = load_model(model_path, config.num_threads);
 	if (!model)
 		return 1;

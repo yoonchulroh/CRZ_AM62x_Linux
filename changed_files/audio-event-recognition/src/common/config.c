@@ -61,6 +61,8 @@ static void set_defaults(app_config_t *c)
 	copy_str(c->mic_name, sizeof(c->mic_name), "USB");
 	copy_str(c->model_path, sizeof(c->model_path),
 		 "/opt/audio-event/yamnet.tflite");
+	copy_str(c->quantized_model_path, sizeof(c->quantized_model_path),
+		 "/opt/audio-event/yamnet_quantized.tflite");
 	c->num_threads = 1;
 	c->cooldown_sec = 5;
 	c->alert_dismiss_sec = 60;
@@ -117,6 +119,10 @@ static int apply(app_config_t *c, const char *section, const char *key,
 		copy_str(c->mic_name, sizeof(c->mic_name), value);
 	} else if (!strcmp(section, "inference") && !strcmp(key, "model_path")) {
 		copy_str(c->model_path, sizeof(c->model_path), value);
+	} else if (!strcmp(section, "inference") &&
+		   !strcmp(key, "quantized_model_path")) {
+		copy_str(c->quantized_model_path,
+			 sizeof(c->quantized_model_path), value);
 	} else if (!strcmp(section, "inference") && !strcmp(key, "num_threads")) {
 		if (parse_int(value, 1, 64, &n))
 			return -1;
