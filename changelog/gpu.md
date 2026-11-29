@@ -1,15 +1,23 @@
 # GPU
 
-### image/powervr/rogue_33.15.11.3_v1.fw, image/powervr/LICENSE.powervr
+The display can be drawn on the PowerVR GPU instead of the CPU. GPU mode is off by default and is turned on with `display-mode gpu`.
 
-- The stock SDK doesn't provide firmware for the upstream `powervr` driver. The firmware it loads (`rogue_33.15.11.3_v1.fw`) and its required license file are added to the repo, so they can be installed into the rootfs.
+### image/powervr/rogue_33.15.11.3_v1.fw
+
+- The firmware the PowerVR GPU driver needs.
 
 ### image/custom_datafs_make.sh
 
-- The script now copies the PowerVR firmware and license into `/usr/lib/firmware/powervr` of the overlay. The files are kept in `image/powervr` because `build.sh` empties `custom_datafs/usr/lib`.
+- Installs the PowerVR firmware into the board's file system.
 
 ### ubuntu-26.04/custom_datafs/data/create_ubuntu26.04_arm.sh
 
-- In the default display mode, Weston composites on the CPU. The script now also installs labwc and Mesa's Vulkan drivers and a `labwc.service`, which renders through GLES2 on Zink on the PowerVR Vulkan driver. The service is disabled by default and waits for the `powervr` render node, which can appear late because the driver is a module.
-- A new `/usr/local/bin/display-mode` switches between `weston` and `gpu`. In GPU mode, it sets `MESA_LOADER_DRIVER_OVERRIDE=zink` and `PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1` in `/etc/environment` and in systemd's default environment, so apps render on the GPU however they are started. Switching back to `weston` removes them.
-- Mesa is held at Ubuntu's 26.0.3 through an apt pin, because 26.0.8 shows GPU-rendered windows without an alpha channel in greyscale (a Zink bug fixed upstream in 26.1.2).
+- Installs labwc, a Wayland compositor that renders on the GPU, as a service that is off by default.
+  - labwc renders using OpenGL (ES 2) on Zink driver.
+  - Zink translates OpenGL calls to Vulkan calls. (`MESA_LOADER_DRIVER_OVERRIDE=zink`)
+  - The PowerVR Vulkan driver uses the PowerVR firmware to render on GPU.
+    - Vulkan driver for this GPU is experimental version. (`PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1`)
+- Installs `display-mode`, which selects what draws the display:
+  - `weston`: Weston, rendering on the CPU (default).
+  - `gpu`: labwc, rendering on the GPU. OpenGL and Vulkan Apps started afterwards also render on the GPU.
+- Holds Mesa at version 26.0.3, because the Ubuntu update to 26.0.8 was found to have a bug (showing some windows in greyscale).
