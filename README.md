@@ -2,6 +2,31 @@
 
 This repo holds only the changes made on top of an unmodified TI Processor SDK.
 
+## Repository Layout
+
+| Directory | Contents |
+|---|---|
+| `patches/` | Patches to stock SDK files. Applied by `apply_change.sh`. |
+| `overlay/` | Files that are not in the stock SDK, copied into it by `apply_change.sh`. |
+| `changed_files/` | Files that were modified or added. (For reference) |
+| `original_files/` | Files in stock SDK or 2023 version that were modified. (For reference) |
+| `diffs/` | Diffs between `original_files/` and `changed_files/`. (For reference) |
+| `changelog/` | Documentation on how the porting was implemented. (For reference) |
+
+## Optional: Using the prebuilt image
+
+Prebuilt image for Linux is available at https://drive.google.com/file/d/13gMc3Phf6UXaDf1wxTwukxQLitgI7yw5/view?usp=share_link.
+(Linux-rt image: https://drive.google.com/file/d/1MY-jPjhDa9R62rHpDP385txS5_OeqBPc/view?usp=sharing)
+Both boot in falcon mode (step 6) and include audio event recognition (step 10).
+
+If you choose to use the prebuilt image, you can skip steps 0-3.
+Extract the archive on the host PC:
+```
+tar xzf Linux-image.tar.gz
+```
+
+This produces only the `image` directory. Then continue from step 4 (or from step 7 when installing to eMMC).
+
 ## 0. Set up the host
 
 The host PC is assumed to be Ubuntu 22.04 (x86_64).
@@ -19,8 +44,16 @@ It only has to be run once per host PC.
 Get the stock TI SDK from TI website (https://www.ti.com/tool/ko-kr/PROCESSOR-SDK-AM62X).
 
 Download `ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin`. This works for both Linux and Linux-RT.
+(PROCESSOR-SDK-LINUX-AM62X - Download options - ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin)
 
 Download the file and execute the installer.
+
+```
+chmod +x ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
+./ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
+```
+
+In the installer prompt, choose the path to download the SDK. This path will be used in the next step.
 
 ## 2. Apply
 
@@ -76,6 +109,8 @@ sudo picocom -b 115200 /dev/[UART FILE]
 ```
 
 Log in as `root` / `root` or `mango` / `mango`.
+
+You can also SSH to the board as `mango` / `mango`.
 
 ## 6. Optional: falcon mode
 
