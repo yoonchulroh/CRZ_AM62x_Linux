@@ -1,17 +1,17 @@
-# 매뉴얼
+# CRZ AM62x 보드 매뉴얼
 
 [English](README.md) | **한국어**
 
-AM62x용 TI Processor SDK를 CRZ 보드에 포팅합니다. 수정하지 않은 SDK 위에 적용한 변경 사항만 담고 있습니다. 스크립트가 이 변경 사항을 stock SDK에 적용하여 보드용 U-Boot, Linux kernel, Ubuntu 26.04 root filesystem을 빌드합니다.
+AM62x용 TI Processor SDK를 CRZ 보드에 포팅합니다. 수정하지 않은 SDK 위에 적용한 변경 사항만 담고 있습니다. 스크립트가 이 변경 사항을 원본 SDK에 적용하여 보드용 U-Boot, Linux kernel, Ubuntu 26.04 root filesystem을 빌드합니다.
 
 ## Repository 구성
 
 | 디렉터리 | 내용 |
 |---|---|
-| `patches/` | stock SDK 파일에 대한 patch입니다. `apply_change.sh`가 적용합니다. |
-| `overlay/` | stock SDK에 없는 파일로, `apply_change.sh`가 SDK에 복사합니다. |
+| `patches/` | 원본 SDK 파일에 대한 patch입니다. `apply_change.sh`가 적용합니다. |
+| `overlay/` | 원본 SDK에 없는 파일로, `apply_change.sh`가 SDK에 복사합니다. |
 | `changed_files/` | 수정되거나 추가된 파일입니다. (참고용) |
-| `original_files/` | stock SDK 또는 2023 버전에 있던 파일 중 수정된 파일입니다. (참고용) |
+| `original_files/` | 원본 SDK 또는 2023 버전에 있던 파일 중 수정된 파일입니다. (참고용) |
 | `diffs/` | `original_files/`와 `changed_files/` 사이의 diff입니다. (참고용) |
 | `changelog-ko/` | 포팅을 어떻게 구현했는지에 대한 문서입니다. (참고용) |
 
@@ -37,6 +37,7 @@ tar xzf Linux-image.tar.gz
 sudo 권한과 인터넷 연결이 필요합니다:
 ```
 git clone https://github.com/yoonchulroh/CRZ_AM62x_Linux.git
+cd CRZ_AM62x_Linux
 ./setup_host.sh
 ```
 
@@ -44,7 +45,7 @@ git clone https://github.com/yoonchulroh/CRZ_AM62x_Linux.git
 
 ## 1. baseline SDK 받기
 
-TI 웹사이트(https://www.ti.com/tool/ko-kr/PROCESSOR-SDK-AM62X)에서 stock TI SDK를 받습니다.
+TI 웹사이트(https://www.ti.com/tool/ko-kr/PROCESSOR-SDK-AM62X)에서 원본 TI SDK를 받습니다.
 
 `ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin`을 다운로드합니다. 이 파일은 Linux와 Linux-RT 모두에 사용할 수 있습니다.
 (PROCESSOR-SDK-LINUX-AM62X - Download options - ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin)
@@ -60,7 +61,7 @@ installer 프롬프트에서 SDK를 설치할 경로를 선택합니다. 이 경
 
 ## 2. 적용
 
-다음 스크립트를 실행하여 stock TI SDK를 target CRZ 보드용으로 변환합니다:
+다음 스크립트를 실행하여 원본 TI SDK를 target CRZ 보드용으로 변환합니다:
 ```
 ./apply_change.sh /path/to/ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03
 ```

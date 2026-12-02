@@ -2,11 +2,11 @@
 
 ### board-support/ti-u-boot/arch/arm/dts/k3-am625-sk-binman.dtsi
 
-- stock SDK는 HS-FS(High Security - Field Securable) R5 SPL image와 GP(General Purpose) R5 SPL image를 모두 빌드하며, 실제 R5 SPL로는 HS-FS image를 사용합니다. CRZ 보드는 HS-FS image로 부팅할 수 없는 GP AM625를 사용하므로, R5 SPL로 GP image를 사용하도록 변경했습니다.
+- 원본 SDK는 HS-FS(High Security - Field Securable) R5 SPL image와 GP(General Purpose) R5 SPL image를 모두 빌드하며, 실제 R5 SPL로는 HS-FS image를 사용합니다. CRZ 보드는 HS-FS image로 부팅할 수 없는 GP AM625를 사용하므로, R5 SPL로 GP image를 사용하도록 변경했습니다.
 
 ### board-support/ti-u-boot/board/ti/am62x/evm.c
 
-- stock SDK는 항상 SD 카드에서 kernel과 rootfs를 load합니다(`mmcdev=1`, `bootpart=1:2`). 이제 `board_late_init()`이 `CTRLMMR_MAIN_DEVSTAT`에서 보드의 pin 상태를 읽습니다. eMMC가 선택되어 있으면(SW1 OFF-ON-ON-OFF) `mmcdev=0`과 `bootpart=0:1`로 설정하여, U-Boot가 eMMC의 partition 1에서 Linux를 부팅하도록 합니다.
+- 원본 SDK는 항상 SD 카드에서 kernel과 rootfs를 load합니다(`mmcdev=1`, `bootpart=1:2`). 이제 `board_late_init()`이 `CTRLMMR_MAIN_DEVSTAT`에서 보드의 pin 상태를 읽습니다. eMMC가 선택되어 있으면(SW1 OFF-ON-ON-OFF) `mmcdev=0`과 `bootpart=0:1`로 설정하여, U-Boot가 eMMC의 partition 1에서 Linux를 부팅하도록 합니다.
 
 ### board-support/ti-u-boot/board/ti/common/board_detect.c
 

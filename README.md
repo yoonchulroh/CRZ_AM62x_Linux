@@ -1,4 +1,4 @@
-# Manual
+# CRZ AM62x Board Manual
 
 **English** | [한국어](README-ko.md)
 
@@ -37,6 +37,7 @@ The host PC is assumed to be Ubuntu 22.04 (x86_64).
 It needs sudo and internet access:
 ```
 git clone https://github.com/yoonchulroh/CRZ_AM62x_Linux.git
+cd CRZ_AM62x_Linux
 ./setup_host.sh
 ```
 
