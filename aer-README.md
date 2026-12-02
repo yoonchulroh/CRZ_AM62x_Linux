@@ -1,5 +1,7 @@
 # Audio Event Recognition Manual
 
+**English** | [한국어](aer-README-ko.md)
+
 The audio event recognition feature listens to a USB microphone, recognises sounds such as sirens, alarms and breaking glass with YAMNet, shows them on the LCD and sends an MQTT notification to user devices on the network.
 
 You need a USB microphone (UAC) connected to the board and an Ethernet connection for the board. The first build needs internet access on the host.

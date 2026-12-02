@@ -1,6 +1,8 @@
 # Manual
 
-This repo holds only the changes made on top of an unmodified TI Processor SDK.
+**English** | [한국어](README-ko.md)
+
+This repo ports the TI Processor SDK for AM62x to the CRZ board. It holds only the changes made on top of the unmodified SDK. Its scripts apply them to a stock SDK to build U-Boot, the Linux kernel and an Ubuntu 26.04 root filesystem for the board.
 
 ## Repository Layout
 
@@ -34,6 +36,7 @@ The host PC is assumed to be Ubuntu 22.04 (x86_64).
 `setup_host.sh` is a one-time setup script that installs the dependencies.
 It needs sudo and internet access:
 ```
+git clone https://github.com/yoonchulroh/CRZ_AM62x_Linux.git
 ./setup_host.sh
 ```
 
@@ -195,7 +198,7 @@ Audio event recognition listens to a USB microphone, recognizes sounds such as s
 ./build.sh aer
 ```
 
-Then flash the SD card as in step 4. It is installed but not started; see `aer-README.md` for starting it, configuration, notifications and `aer optimize`.
+Then flash the SD card as in step 4. It is installed but not started; see [aer README](aer-README.md) for starting it, configuration, notifications and `aer optimize`.
 
 ## 11. Optional: prioritize systemd services
 
@@ -232,3 +235,23 @@ Both restart the services they change, take effect immediately and are kept acro
 | `rt-sched status`, `cpu-partition status` | show what is applied |
 | `sudo rt-sched remove <service>`, `sudo cpu-partition remove <service>` | undo for one service |
 | `sudo rt-sched reset`, `sudo cpu-partition reset` | undo for all services |
+
+## Changelog
+
+Details on how each part of the port was implemented:
+
+| File | Contents |
+|---|---|
+| [patch.md](changelog/patch.md) | Applying the changes to the SDK |
+| [build.md](changelog/build.md) | Build scripts and settings |
+| [uboot.md](changelog/uboot.md) | U-Boot for the CRZ board |
+| [linux.md](changelog/linux.md) | Linux kernel for the CRZ board |
+| [display.md](changelog/display.md) | LCD panel and touchscreen |
+| [rootfs.md](changelog/rootfs.md) | Ubuntu root filesystem |
+| [flashing.md](changelog/flashing.md) | Flashing to SD card and eMMC |
+| [falcon.md](changelog/falcon.md) | Falcon mode |
+| [rt.md](changelog/rt.md) | RT kernel |
+| [gpu.md](changelog/gpu.md) | GPU display mode |
+| [audio-event-recognition.md](changelog/audio-event-recognition.md) | Audio event recognition |
+| [aer-optimization.md](changelog/aer-optimization.md) | Audio event recognition optimization |
+| [optimization.md](changelog/optimization.md) | Prioritizing systemd services |
