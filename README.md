@@ -217,7 +217,13 @@ After running `./build.sh all`, run the following command before flashing the SD
 ./build.sh aer
 ```
 
-The feature is disabled when the board first boots, so run the command that starts AER to have the board recognize audio events. For how to start it, configuration, notifications and `aer optimize`, see the [audio event recognition manual](aer-README.md).
+The feature is disabled when the board first boots. Run the following command on the board to start audio event recognition.
+
+```
+sudo aer enable
+```
+
+For how to start it, configuration, notifications and `aer optimize`, see the [audio event recognition manual](aer-README.md).
 
 ## 11. Optional: Optimize systemd services
 
