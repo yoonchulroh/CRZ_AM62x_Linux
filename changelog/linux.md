@@ -1,4 +1,8 @@
-# Linux
+# Linux Kernel for the CRZ Board
+
+**English** | [한국어](../changelog-ko/linux.md)
+
+Adapts the TI reference board's device tree to the CRZ board's hardware (DRAM, LEDs, push button, USB, etc.).
 
 ### board-support/ti-linux-kernel/arch/arm64/boot/dts/ti/k3-am625-sk-common.dtsi
 

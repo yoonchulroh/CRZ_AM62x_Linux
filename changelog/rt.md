@@ -1,4 +1,8 @@
-# RT Support
+# RT Kernel Support
+
+**English** | [한국어](../changelog-ko/rt.md)
+
+Changes that allow building a Linux-RT kernel for real-time workloads.
 
 ### Rules.make
 

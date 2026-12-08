@@ -1,19 +1,21 @@
-# Audio Event Recognition
+# 오디오 이벤트 인식(AER)
 
-Audio event recognition(AER)은 USB 마이크 입력을 듣고, YAMNet model로 사이렌/경보 등의 소리를 인식하여 LCD에 표시하고, 네트워크상의 사용자 기기에 MQTT 알림을 보냅니다.
+[English](../changelog/audio-event-recognition.md) | **한국어**
+
+Audio event recognition(AER)은 USB 마이크 입력을 듣고, YAMNet model로 사이렌/경보 등의 소리를 인식하여 화면에 표시하고, 네트워크상의 사용자 기기로 MQTT 알림을 보냅니다.
 
 ### audio-event-recognition/src/
 
-AER은 여덟 개의 독립된 프로그램으로 구성되며, 프로그램마다 C 파일이 하나씩 있습니다. 오디오는 audio_input - preprocess - framer - inference - detector 순서로 흐릅니다. detector는 display 모듈과 notify 모듈 모두에 데이터를 전달합니다. notify는 broker 모듈에 publish합니다.
+AER은 여덟 개의 독립된 프로그램으로 구성되며, 프로그램마다 C 파일이 하나씩 있습니다. 입력받은 오디오 데이터는 audio_input - preprocess - framer - inference - detector 순서로 전달됩니다. detector는 display 모듈과 notify 모듈 모두에 데이터를 전달합니다. notify는 broker 모듈에 이벤트를 publish하여 사용자 기기로 전달되도록 합니다.
 
 #### common/socket.c
 
-각 모듈은 `/run/audio-event`에 위치한 Unix socket을 하나씩 소유하며 server 역할을 합니다. 다음 모듈은 client로서 이 socket에 연결합니다.
+각 모듈은 `/run/audio-event`에 위치한 Unix socket을 하나씩 생성하며 server 역할을 합니다. 다음 모듈은 client로서 이 socket에 연결합니다.
 
-- `listen_on_socket()`: 모듈의 socket을 생성합니다. 이후 socket을 사용할 수 있도록 `server_t`를 반환합니다.
+- `listen_on_socket()`: 모듈의 socket을 생성합니다. 나중에 socket을 사용할 수 있도록 `server_t`를 반환합니다.
   - `server_t`: listening socket, 연결된 client, socket 경로.
-- `accept_clients()`: 연결을 기다리는 모듈을 accept하고 `server_t`에 추가합니다.
-- `send_to_socket()`: `server_t`의 모든 client에게 blocking 없이 메시지를 보냅니다.
+- `accept_clients()`: 연결을 요청한 모듈을 accept하고 `server_t`에 추가합니다.
+- `send_to_socket()`: `server_t`의 모든 client에게 non-blocking으로 메시지를 보냅니다.
 - `connect_to_socket()`: 이전 모듈의 socket에 연결합니다.
 - `receive_on_socket()`: 이전 모듈로부터 메시지 하나를 받습니다.
 
@@ -43,7 +45,7 @@ preprocess 모듈은 마이크 오디오를 YAMNet이 요구하는 16 kHz mono f
 
 #### framer.c
 
-framer 모듈은 16 kHz 오디오를 0.48초마다 하나씩, 서로 겹치는 0.975초 길이의 frame으로 잘라 inference로 보냅니다.
+framer 모듈은 16 kHz 오디오를 0.975초 길이의 frame으로 잘라 inference로 보냅니다. Frame은 0.48초 간격으로 만들어지므로 서로 겹칩니다.
 
 - `add_samples_to_buffer()`: preprocess에서 받은 sample을 `framer_t`의 buffer에 추가합니다.
   - `framer_t`: sample buffer, frame 크기와 hop 크기.
@@ -53,7 +55,7 @@ framer 모듈은 16 kHz 오디오를 0.48초마다 하나씩, 서로 겹치는 0
 
 inference 모듈은 각 frame에 대해 YAMNet을 실행하고, 521개 class 전체의 score를 detector로 보냅니다.
 
-- `load_model()`: YAMNet model을 load하고, `model_t`에 TFLite interpreter를 설정합니다.
+- `load_model()`: YAMNet model을 로드하고, TFLite interpreter를 설정하여 `model_t`에 저장합니다.
   - `model_t`: TFLite model, interpreter, 입력/출력 tensor.
 - `run_model()`: frame 하나에 대해 YAMNet을 실행하고, 521개 class 전체의 score를 반환합니다.
 
@@ -71,7 +73,7 @@ detector 모듈은 score를 바탕으로 감시 대상 소리가 들렸는지 �
 
 display 모듈은 현재 결과와 감지된 이벤트를 LCD에 표시합니다.
 
-- `create_window()`: Wayland compositor에 연결하고, `ui_t`에 fullscreen window를 생성합니다.
+- `create_window()`: Wayland compositor에 연결하고, fullscreen window를 생성하여 `ui_t`에 저장합니다.
   - `ui_t`: Wayland 연결, window, shared buffer.
 - `update_display_state()`: detector의 결과로 `display_state_t`를 갱신합니다.
   - `display_state_t`: 화면 mode(default/alert), 최신 score, 최근 이벤트.
@@ -79,7 +81,7 @@ display 모듈은 현재 결과와 감지된 이벤트를 LCD에 표시합니다
   - `cairo_t`: Cairo drawing handle.
 - `render_alert()`: 감지된 이벤트에 대한 경고 화면을 그립니다.
 - `redraw()`: `display_state_t`의 화면 mode에 따라 `render_default()` 또는 `render_alert()`를 호출하여 shared-memory buffer에 그립니다. 그런 다음 그 buffer를 compositor에 넘깁니다.
-- `main()`: 터치가 있거나 `config.ini`에 설정된 경고 표시 시간이 지나면 경고 화면을 닫습니다.
+- `main()`: 사용자가 화면을 터치하거나 `config.ini`에 설정된 경고 표시 시간이 지나면 경고 화면을 닫습니다.
 
 #### notify.c
 
@@ -108,15 +110,15 @@ broker 모듈은 보드에서 동작하는 작은 MQTT broker로, 네트워크�
 
 ### audio-event-recognition/systemd/
 
-- 각 모듈은 별도의 systemd 서비스로 실행되며, 중지될 때마다 재시작됩니다.
-- `aer.target`은 여덟 개의 서비스를 모두 묶어, pipeline이 함께 시작하고 중지되도록 합니다.
+- 각 모듈은 별도의 systemd 서비스로 실행되며, 중지되면 자동으로 재시작됩니다.
+- `aer.target`은 여덟 개의 서비스를 모두 묶어, pipeline이 함께 시작되고 중지되도록 합니다.
 
 ### audio-event-recognition/scripts/aer
 
-- `aer`는 `aer.target`을 통해 AER 서비스를 제어합니다:
-  - `enable`: AER을 지금 시작하고, 부팅할 때마다 시작합니다.
-  - `disable`: AER을 지금 중지하고, 부팅할 때 더 이상 시작하지 않습니다.
-  - `start`, `stop`: 부팅 시 시작 여부는 바꾸지 않고, AER을 지금 시작하거나 중지합니다.
+- `aer`는 `aer.target`을 통해 AER 서비스를 제어합니다.
+  - `enable`: AER을 시작하고, 부팅 시 자동으로 시작되도록 설정합니다.
+  - `disable`: AER을 중지하고, 부팅할 때 자동으로 시작하지 않도록 합니다.
+  - `start`, `stop`: 부팅 시 시작 여부는 바꾸지 않고, AER을 시작하거나 중지합니다.
   - `restart`: AER을 중지한 후 다시 시작합니다.
   - `status`: AER이 부팅 시 시작되는지, 각 서비스가 실행 중인지 표시합니다.
 
@@ -124,7 +126,7 @@ broker 모듈은 보드에서 동작하는 작은 MQTT broker로, 네트워크�
 
 - TI linux-devkit으로 각 모듈을 AArch64용으로 cross-compile합니다.
 - TensorFlow Lite library를 다운로드하고 빌드합니다.
-- `make install`은 모듈, TFLite library, `config.ini`, YAMNet model, systemd unit, `aer` 스크립트를 보드의 file system이 될 디렉터리에 설치합니다. `make uninstall`은 이들을 제거합니다.
+- `make install`은 모듈, TFLite library, `config.ini`, YAMNet model, systemd unit, `aer` 스크립트를 보드 file system으로 사용될 디렉터리에 설치합니다. `make uninstall`은 이들을 제거합니다.
 
 ### build.sh
 

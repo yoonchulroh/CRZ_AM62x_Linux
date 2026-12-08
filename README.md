@@ -264,19 +264,19 @@ Details on how each part of the port was implemented.
 
 | File | Contents |
 |---|---|
-| [patch.md](changelog/patch.md) | Applying the changes to the SDK |
-| [build.md](changelog/build.md) | Build scripts and settings |
-| [uboot.md](changelog/uboot.md) | U-Boot for the CRZ board |
-| [linux.md](changelog/linux.md) | Linux kernel for the CRZ board |
-| [display.md](changelog/display.md) | LCD panel and touchscreen |
-| [rootfs.md](changelog/rootfs.md) | Ubuntu root filesystem |
-| [flashing.md](changelog/flashing.md) | Flashing to SD card and eMMC |
-| [falcon.md](changelog/falcon.md) | Falcon mode |
-| [rt.md](changelog/rt.md) | RT kernel |
-| [gpu.md](changelog/gpu.md) | GPU display mode |
-| [audio-event-recognition.md](changelog/audio-event-recognition.md) | Audio event recognition |
-| [aer-optimization.md](changelog/aer-optimization.md) | Audio event recognition optimization |
-| [optimization.md](changelog/optimization.md) | Prioritizing systemd services |
+| [uboot.md](changelog/uboot.md) | U-Boot for the CRZ Board |
+| [linux.md](changelog/linux.md) | Linux Kernel for the CRZ Board |
+| [display.md](changelog/display.md) | Display and Touch |
+| [rootfs.md](changelog/rootfs.md) | Ubuntu Root Filesystem |
+| [build.md](changelog/build.md) | Build System |
+| [flashing.md](changelog/flashing.md) | SD Card and eMMC Flashing |
+| [falcon.md](changelog/falcon.md) | Falcon Mode Boot |
+| [gpu.md](changelog/gpu.md) | GPU Rendering |
+| [rt.md](changelog/rt.md) | RT Kernel Support |
+| [optimization.md](changelog/optimization.md) | Service Latency Optimization |
+| [audio-event-recognition.md](changelog/audio-event-recognition.md) | Audio Event Recognition (AER) |
+| [aer-optimization.md](changelog/aer-optimization.md) | AER Optimization |
+| [patch.md](changelog/patch.md) | Patch Kit |
 
 ## Repository Layout
 

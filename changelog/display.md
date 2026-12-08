@@ -1,5 +1,9 @@
 # Display and Touch
 
+**English** | [한국어](../changelog-ko/display.md)
+
+Device tree, driver, and build changes to support the BSD101WX1-300 LCD panel and the FT5306 touch controller.
+
 ## Device Tree
 
 ### board-support/ti-linux-kernel/arch/arm64/boot/dts/ti/k3-am625-sk-common.dtsi

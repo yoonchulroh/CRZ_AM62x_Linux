@@ -1,6 +1,8 @@
-# GPU
+# GPU Rendering
 
-The display can be drawn on the PowerVR GPU instead of the CPU. GPU mode is off by default and is turned on with `display-mode gpu`.
+**English** | [한국어](../changelog-ko/gpu.md)
+
+In GPU mode, the display is rendered on the PowerVR GPU instead of the CPU. The default is weston mode, in which the Weston compositor renders on the CPU; `display-mode gpu` switches to GPU mode.
 
 ### image/powervr/rogue_33.15.11.3_v1.fw
 

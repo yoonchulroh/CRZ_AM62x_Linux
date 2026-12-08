@@ -1,4 +1,8 @@
-# Root Filesystem
+# Ubuntu Root Filesystem
+
+**English** | [한국어](../changelog-ko/rootfs.md)
+
+Downloads and configures an arm64 Ubuntu 26.04 userspace to build the board's root filesystem.
 
 ### ubuntu-26.04/create_ubuntu26.04.sh
 

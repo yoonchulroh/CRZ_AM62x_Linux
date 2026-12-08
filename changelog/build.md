@@ -1,4 +1,8 @@
-# Build
+# Build System
+
+**English** | [한국어](../changelog-ko/build.md)
+
+The `build.sh` script that builds the CRZ image, and its related build settings.
 
 ### Rules.make
 

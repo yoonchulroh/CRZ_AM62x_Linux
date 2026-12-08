@@ -43,7 +43,7 @@ mic_name = <마이크 이름>
 
 ## 3. 시작 및 중지
 
-보드를 처음 부팅했을 때 audio event recognition 기능은 비활성화 된 상태입니다. 보드에서 다음 명령을 사용하여 기능을 실행할 수 있습니다.
+보드를 처음 부팅했을 때 audio event recognition 기능은 비활성화된 상태입니다. 보드에서 다음 명령을 사용하여 기능을 실행할 수 있습니다.
 
 | 명령 | 효과 |
 |---|---|
@@ -58,7 +58,7 @@ mic_name = <마이크 이름>
 
 ## 4. 알림
 
-보드에서는 알림을 전송하기 위한 MQTT broker가 실행됩니다. 알림을 받으려면 같은 네트워크에 있는 사용자 기기에서 MQTT 3.1.1 client를 사용해야 합니다. 사용자 기기의 client가 보드의 1883 포트, "audio-event" topic을 subscribe하도록 합니다.
+보드에서는 알림을 전송하기 위한 MQTT broker가 실행됩니다. 알림을 받으려면 같은 네트워크에 있는 사용자 기기에서 MQTT 3.1.1 client를 사용해야 합니다. 사용자 기기의 client가 보드의 1883 포트에 연결하여 "audio-event" topic을 subscribe하도록 합니다.
 
 특정 소리가 인식되어 이벤트가 발생하면 사용자 기기가 broker로부터 메시지를 받게 됩니다. 그 형식은 아래의 JSON과 같습니다.
 
@@ -70,7 +70,7 @@ mic_name = <마이크 이름>
 
 ## 5. 선택 사항: 설정
 
-`/opt/audio-event/config.ini`은 오디오 이벤트 인식 기능의 설정을 담고 있습니다. 이 파일을 수정한 다음 `sudo aer restart`를 실행하면 반영됩니다.
+`/opt/audio-event/config.ini`는 오디오 이벤트 인식 기능의 설정을 담고 있습니다. 이 파일을 수정한 다음 `sudo aer restart`를 실행하면 반영됩니다.
 
 | 설정 | 의미 |
 |---|---|

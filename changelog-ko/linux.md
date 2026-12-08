@@ -1,4 +1,8 @@
-# Linux
+# CRZ 보드용 Linux kernel
+
+[English](../changelog/linux.md) | **한국어**
+
+TI reference board용 device tree를 CRZ 보드의 하드웨어(DRAM, LED, push button, USB 등)에 맞게 수정했습니다.
 
 ### board-support/ti-linux-kernel/arch/arm64/boot/dts/ti/k3-am625-sk-common.dtsi
 
@@ -10,7 +14,7 @@
 
 ### board-support/ti-linux-kernel/arch/arm64/boot/dts/ti/k3-am625-sk.dts
 
-- TI reference board에는 2 GB의 DRAM이 있습니다. CRZ 보드에 맞게 이 값을 1 GB로 변경했습니다.
+- TI reference board에는 2 GB의 DRAM이 탑재되어 있습니다. CRZ 보드에 맞게 이 값을 1 GB로 변경했습니다.
 
 ### board-support/ti-linux-kernel/arch/arm64/boot/dts/ti/k3-am62x-sk-common.dtsi
 

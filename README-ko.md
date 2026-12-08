@@ -264,19 +264,19 @@ sudo cpu-partition --isolated 2-3 --housekeeping 0-1 apply my-app.service
 
 | 파일 | 내용 |
 |---|---|
-| [patch.md](changelog-ko/patch.md) | SDK에 변경 사항 적용 |
-| [build.md](changelog-ko/build.md) | 빌드 스크립트와 설정 |
 | [uboot.md](changelog-ko/uboot.md) | CRZ 보드용 U-Boot |
 | [linux.md](changelog-ko/linux.md) | CRZ 보드용 Linux kernel |
-| [display.md](changelog-ko/display.md) | LCD 패널과 touchscreen |
+| [display.md](changelog-ko/display.md) | 디스플레이와 터치 |
 | [rootfs.md](changelog-ko/rootfs.md) | Ubuntu root filesystem |
-| [flashing.md](changelog-ko/flashing.md) | SD 카드와 eMMC에 flash |
-| [falcon.md](changelog-ko/falcon.md) | Falcon mode |
-| [rt.md](changelog-ko/rt.md) | RT kernel |
-| [gpu.md](changelog-ko/gpu.md) | GPU display mode |
-| [audio-event-recognition.md](changelog-ko/audio-event-recognition.md) | Audio event recognition |
-| [aer-optimization.md](changelog-ko/aer-optimization.md) | Audio event recognition 최적화 |
-| [optimization.md](changelog-ko/optimization.md) | systemd 서비스 우선순위 지정 |
+| [build.md](changelog-ko/build.md) | 빌드 시스템 |
+| [flashing.md](changelog-ko/flashing.md) | SD 카드와 eMMC flash |
+| [falcon.md](changelog-ko/falcon.md) | Falcon mode 부팅 |
+| [gpu.md](changelog-ko/gpu.md) | GPU 렌더링 |
+| [rt.md](changelog-ko/rt.md) | RT kernel 지원 |
+| [optimization.md](changelog-ko/optimization.md) | 서비스 latency 최적화 |
+| [audio-event-recognition.md](changelog-ko/audio-event-recognition.md) | 오디오 이벤트 인식(AER) |
+| [aer-optimization.md](changelog-ko/aer-optimization.md) | AER 최적화 |
+| [patch.md](changelog-ko/patch.md) | 패치 키트 |
 
 ## Repository 구성
 

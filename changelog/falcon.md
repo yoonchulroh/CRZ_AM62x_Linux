@@ -1,4 +1,8 @@
-# Falcon Mode
+# Falcon Mode Boot
+
+**English** | [한국어](../changelog-ko/falcon.md)
+
+A boot mode that skips U-Boot: TF-A directly runs the Linux kernel loaded by the R5 SPL.
 
 ### makerules/Makefile_u-boot-falcon
 

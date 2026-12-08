@@ -1,5 +1,7 @@
 # AER Optimization
 
+**English** | [한국어](../changelog-ko/aer-optimization.md)
+
 `aer optimize` makes inference faster and keeps its latency steady under load. `aer default` undoes it. Both take effect immediately and are kept across reboots.
 
 ### audio-event-recognition/scripts/aer
@@ -15,7 +17,7 @@
 
 `aer optimize` turns on the options below through environment variables of the inference service.
 
-- `load_model()`: Runs the model through XNNPACK, with its quantized operators turned on.
+- `load_model()`: Runs the model through XNNPACK. Its quantized operators are turned on so that it applies to integer operations of the quantized model.
   - XNNPACK: a library of neural network operators optimized for CPUs, using the ARM NEON vector instructions. It runs many operations faster than TFLite's built-in kernels.
 - `main()`: Loads the quantized model, instead of the original model. Locks the module's memory in RAM after loading it.
   - Memory is kept in RAM and never pages out. The model and buffers never have to be read back from disk in the middle of an inference.

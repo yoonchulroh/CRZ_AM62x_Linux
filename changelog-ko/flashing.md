@@ -1,4 +1,8 @@
-# Flashing
+# SD 카드와 eMMC flash
+
+[English](../changelog/flashing.md) | **한국어**
+
+빌드한 이미지로 부팅 가능한 SD 카드를 만들고, 이 SD 카드로 eMMC에 시스템을 설치하는 스크립트입니다.
 
 ### image/create-sdcard_ubuntu.sh
 
@@ -24,7 +28,7 @@
 
 - 이 스크립트는 bootloader와 rootfs를 eMMC에 씁니다.
 - SD boot partition의 `tiboot3.bin`, `tispl.bin`, `u-boot.img`를 eMMC boot0 partition에 씁니다. `am62x_evm_a53_defconfig`의 설정과 맞추기 위해 `u-boot.img`는 sector `0x1000`에 배치합니다. 그런 다음 boot0를 eMMC boot partition으로 지정합니다.
-- 이후 `total_mp_process`의 스크립트를 실행하여 eMMC root filesystem을 설정하고 시계를 설정합니다.
+- 이후 `total_mp_process`의 스크립트를 실행하여 eMMC root filesystem을 설정하고 시간을 맞춥니다.
 
 ### image/custom_datafs/root/total_mp_process/make_emmc_rfs.sh
 

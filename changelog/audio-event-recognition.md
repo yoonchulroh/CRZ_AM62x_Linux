@@ -1,4 +1,6 @@
-# Audio Event Recognition
+# Audio Event Recognition (AER)
+
+**English** | [한국어](../changelog-ko/audio-event-recognition.md)
 
 Audio event recognition (AER) listens to a USB microphone, recognizes sounds such as sirens/alarms with the YAMNet model, shows them on the LCD, and sends an MQTT notification to user devices on the network.
 

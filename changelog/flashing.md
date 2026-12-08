@@ -1,4 +1,8 @@
-# Flashing
+# SD Card and eMMC Flashing
+
+**English** | [한국어](../changelog-ko/flashing.md)
+
+Scripts that make a bootable SD card from the built image, and use that SD card to install the system on eMMC.
 
 ### image/create-sdcard_ubuntu.sh
 

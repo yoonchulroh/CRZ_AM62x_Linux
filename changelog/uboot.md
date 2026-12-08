@@ -1,4 +1,8 @@
-# U-Boot
+# U-Boot for the CRZ Board
+
+**English** | [한국어](../changelog-ko/uboot.md)
+
+Adapts the TI reference board's U-Boot to the CRZ board's hardware and to booting from eMMC.
 
 ### board-support/ti-u-boot/arch/arm/dts/k3-am625-sk-binman.dtsi
 

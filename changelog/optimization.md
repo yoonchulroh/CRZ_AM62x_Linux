@@ -1,6 +1,8 @@
-# Optimization
+# Service Latency Optimization
 
-`rt-sched` and `cpu-partition` prioritize chosen systemd services, including custom ones, to reduce their average and tail latencies. Both act on services by name, take effect immediately and are kept across reboots.
+**English** | [한국어](../changelog-ko/optimization.md)
+
+`rt-sched` and `cpu-partition` prioritize systemd services chosen by the user, to reduce their average and tail latencies. They take effect when run with the names of the services, and are kept across reboots.
 
 ### audio-event-recognition/scripts/rt-sched
 
