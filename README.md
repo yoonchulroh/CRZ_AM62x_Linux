@@ -2,39 +2,61 @@
 
 **English** | [한국어](README-ko.md)
 
-This repo ports the TI Processor SDK for AM62x to the CRZ board. It holds only the changes made on top of the unmodified SDK. Its scripts apply them to a stock SDK to build U-Boot, the Linux kernel and an Ubuntu 26.04 root filesystem for the board.
+This is a guide to running Linux (Ubuntu 26.04) on the CRZ AM62x board. Follow the steps below in order to boot Ubuntu on the board. With a BSD101WX1-300 LCD panel connected, the display and touch input work as well. The board's other peripherals, such as USB and Ethernet, also work in Linux out of the box.
 
-## Repository Layout
+This project is based on the latest TI Processor SDK (12.01.00.05.03), released in July 2026. The repository holds only the changes made for the CRZ board, not the whole SDK, so the stock SDK has to be installed separately ([step 1](#1-get-the-baseline-sdk)). The included scripts apply these changes to the stock SDK ([step 2](#2-apply-changes-to-the-sdk)), then build U-Boot, the Linux kernel and an Ubuntu root filesystem for the board ([step 3](#3-build-the-image)). Flash the built image to an SD card ([step 4](#4-flash-to-sd-card)), then insert the SD card into the board and boot it ([step 5](#5-boot)).
 
-| Directory | Contents |
-|---|---|
-| `patches/` | Patches to stock SDK files. Applied by `apply_change.sh`. |
-| `overlay/` | Files that are not in the stock SDK, copied into it by `apply_change.sh`. |
-| `changed_files/` | Files that were modified or added. (For reference) |
-| `original_files/` | Files in stock SDK or 2023 version that were modified. (For reference) |
-| `diffs/` | Diffs between `original_files/` and `changed_files/`. (For reference) |
-| `changelog/` | Documentation on how the porting was implemented. (For reference) |
+You can also use a prebuilt image instead of downloading the SDK and building it yourself ([Optional: Using the prebuilt image](#optional-using-the-prebuilt-image)). This skips downloading the SDK and building.
+
+## Table of Contents
+
+- [Requirements](#requirements)
+- [Optional: Using the prebuilt image](#optional-using-the-prebuilt-image)
+- [0. Set up the host](#0-set-up-the-host)
+- [1. Get the baseline SDK](#1-get-the-baseline-sdk)
+- [2. Apply changes to the SDK](#2-apply-changes-to-the-sdk)
+- [3. Build the image](#3-build-the-image)
+- [4. Flash to SD card](#4-flash-to-sd-card)
+- [5. Boot](#5-boot)
+- [6. Optional: Falcon mode](#6-optional-falcon-mode)
+- [7. Optional: Install to eMMC](#7-optional-install-to-emmc)
+- [8. Optional: Build the RT kernel](#8-optional-build-the-rt-kernel)
+- [9. Optional: GPU display mode](#9-optional-gpu-display-mode)
+- [10. Optional: Audio event recognition](#10-optional-audio-event-recognition)
+- [11. Optional: Optimize systemd services](#11-optional-optimize-systemd-services)
+- [Changelog](#changelog)
+- [Repository Layout](#repository-layout)
+
+## Requirements
+
+- CRZ AM62x board
+- SD card: at least 16GB.
+- Host PC: x86_64, Ubuntu 22.04 or later, with internet access.
+- UART module and cables: for accessing the board console over UART.
+- Ethernet cable: needed if the board has to be connected to the local network.
+- BSD101WX1-300 LCD panel and cable: needed for display output and touch input.
 
 ## Optional: Using the prebuilt image
 
-Prebuilt image for Linux is available at https://drive.google.com/file/d/13gMc3Phf6UXaDf1wxTwukxQLitgI7yw5/view?usp=share_link.
-(Linux-rt image: https://drive.google.com/file/d/1MY-jPjhDa9R62rHpDP385txS5_OeqBPc/view?usp=sharing)
-Both boot in falcon mode (step 6) and include audio event recognition (step 10).
+The prebuilt Linux image is available at [Linux image (Google Drive)](https://drive.google.com/file/d/13gMc3Phf6UXaDf1wxTwukxQLitgI7yw5/view?usp=share_link).
+(Linux-RT: [Linux-RT image (Google Drive)](https://drive.google.com/file/d/1MY-jPjhDa9R62rHpDP385txS5_OeqBPc/view?usp=sharing))
 
-If you choose to use the prebuilt image, you can skip steps 0-3.
-Extract the archive on the host PC:
+If you use the prebuilt image, you can skip steps 1-3.
+Extract the archive on the host PC.
 ```
 tar xzf Linux-image.tar.gz
 ```
 
-This produces only the `image` directory. Then continue from step 4 (or from step 7 when installing to eMMC).
+This creates only the `image` directory. Then continue from step 4 (or from step 7 when installing to eMMC).
+
+Both images boot in falcon mode (step 6) and include audio event recognition (step 10).
 
 ## 0. Set up the host
 
 The host PC is assumed to be Ubuntu 22.04 (x86_64).
 
-`setup_host.sh` is a one-time setup script that installs the dependencies.
-It needs sudo and internet access:
+[setup_host.sh](setup_host.sh) is a one-time setup script that installs the required packages.
+It needs sudo and internet access.
 ```
 git clone https://github.com/yoonchulroh/CRZ_AM62x_Linux.git
 cd CRZ_AM62x_Linux
@@ -45,36 +67,36 @@ It only has to be run once per host PC.
 
 ## 1. Get the baseline SDK
 
-Get the stock TI SDK from TI website (https://www.ti.com/tool/ko-kr/PROCESSOR-SDK-AM62X).
+Get the stock TI SDK from the [TI website](https://www.ti.com/tool/PROCESSOR-SDK-AM62X).
 
-Download `ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin`. This works for both Linux and Linux-RT.
-(PROCESSOR-SDK-LINUX-AM62X - Download options - ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin)
+Download `ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin`. (PROCESSOR-SDK-LINUX-AM62X > Download options > ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin)
 
-Download the file and execute the installer.
+This file works for both Linux and Linux-RT.
+
+Once the download finishes, run the installer.
 
 ```
 chmod +x ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
+
 ./ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
 ```
 
-In the installer prompt, choose the path to download the SDK. This path will be used in the next step.
+At the installer prompt, choose where to install the SDK. This path is used in the next steps.
 
-## 2. Apply
+## 2. Apply changes to the SDK
 
-Convert the stock TI SDK for the target CRZ board, by running the following script:
-```
-./apply_change.sh /path/to/ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03
-```
-
-This modifies the SDK in place, deleting the parts the CRZ tree does not use and renaming some directories.
-Keep a copy of the SDK if you need the stock version.
-
-The script sets `TI_SDK_PATH` in `Rules.make` to the path given. If the SDK is moved later, it needs to be updated manually.
-
-## 3. Build Image
+Run the following script to convert the stock TI SDK for the CRZ board. The script modifies the SDK in place, for example by deleting the parts the CRZ board does not use. Keep a copy of the SDK if you need the stock version.
 
 ```
-cd /path/to/ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03
+./apply_change.sh [path chosen in step 1]
+```
+
+The script sets `TI_SDK_PATH` in `Rules.make` to the given path. If you move the SDK later, update this value manually.
+
+## 3. Build the image
+
+```
+cd [path chosen in step 1]
 ./build.sh all
 ```
 
@@ -83,93 +105,88 @@ cd /path/to/ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03
 2. Linux kernel
 3. Ubuntu 26.04 root filesystem
 
-If only a part of the entire build is needed, run `build.sh uboot`, `build.sh kernel`, or `build.sh rootfs`.
-
-The build needs internet access for the rootfs step.
+To build only part of it, run `build.sh uboot`, `build.sh kernel` or `build.sh rootfs`.
 
 The rootfs step asks for your sudo password, then drops you into a shell inside the target root filesystem.
-When it asks to run a script, run `./create_ubuntu26.04_arm.sh`.
-It will then ask to select region.
-When it asks to exit, run `exit` to let the build finish.
+When asked to run a script, run [./create_ubuntu26.04_arm.sh](overlay/ubuntu-26.04/custom_datafs/data/create_ubuntu26.04_arm.sh). This step needs internet access.
+It then asks you to select a region. When asked to exit, run `exit` to finish the build.
 
 ## 4. Flash to SD card
 
-Insert the SD card to the host PC, then run the script from the `image` directory:
+Connect the SD card to the host PC, then run the script from the `image` directory with sudo. Pick the SD card's device number from the list of storage devices. Everything on the selected drive is erased, so double-check that the device is safe to erase.
 
 ```
 cd image
 sudo ./create-sdcard_ubuntu.sh
 ```
 
-Pick the SD card's device number from the list. Everything on the selected drive is erased, so double check that the device can be safely erased. 
-
 ## 5. Boot
 
-Set SW1 on the board to ON-ON-ON-OFF. Put the SD card in the board and toggle the power switch.
+Set SW1 on the board to ON-ON-ON-OFF. Insert the SD card into the board and turn on the power switch.
 
-You can watch the UART console with:
+If the board is connected to the host PC through a UART module, you can access the board's UART console. With picocom, run:
 ```
-sudo picocom -b 115200 /dev/[UART FILE]
+sudo picocom -b 115200 /dev/[UART FILE - e.g. ttyUSB0]
 ```
 
-Log in as `root` / `root` or `mango` / `mango`.
+When booting finishes, a login prompt appears. Log in as `root` / `root` or `mango` / `mango` to use the board's Linux shell.
 
-You can also SSH to the board as `mango` / `mango`.
+If the board is connected to the local network over Ethernet, you can also SSH to the board as `mango` / `mango`.
 
-## 6. Optional: falcon mode
+## 6. Optional: Falcon mode
 
-In falcon mode the R5 SPL boots Linux directly, skipping the A53 SPL and U-Boot proper.
-This can reduce boot time, but removes U-Boot console.
+In falcon mode, the R5 SPL skips the A53 SPL and U-Boot and boots Linux directly.
+This shortens boot time compared with going through U-Boot, but the U-Boot console is no longer available.
 
-Make the image use falcon mode by running the following command:
+Run the following command to make the image use falcon mode. Run `./build.sh all` (or `./build.sh kernel`) at least once before building falcon.
 ```
 ./build.sh falcon
 ```
-Flash the SD card as in step 4.
+Flash the SD card as in step 4 and boot the board.
 
-`./build.sh all` (or `./build.sh kernel`) has to be run at least once before building falcon.
+To go back to the normal boot through U-Boot, run `./build.sh uboot` (or `./build.sh all`) and flash the SD card again.
 
-`./build.sh uboot` then flashing the SD card switches back to normal boot.
+## 7. Optional: Install to eMMC
 
-## 7. Optional: install to eMMC
-
-Write an SD card that flashes the eMMC:
+Create an SD card that flashes the eMMC. As in step 4, pick the SD card's device number from the list.
 
 ```
 cd image
 sudo ./make_auto_eMMC_fuse_SD.sh
 ```
-Same as step 4, pick the SD card's device number from the list.
 
-Set SW1 to ON-ON-ON-OFF to boot from SD card.
-Log in as `root` on the UART console. This automatically runs `S99_Fusing_eMMC_FS.sh` to install to eMMC.
-Then power off, remove the SD card, set SW1 to OFF-ON-ON-OFF and power on to boot from eMMC.
+Set SW1 to ON-ON-ON-OFF to boot from the SD card.
+Boot the board with the SD card inserted, then log in as `root` on the UART console. This automatically runs [S99_Fusing_eMMC_FS.sh](overlay/image/custom_datafs/root/S99_Fusing_eMMC_FS.sh), which installs to eMMC.
 
-## 8. Optional: RT kernel build
+Then power off, remove the SD card, set SW1 to OFF-ON-ON-OFF and power on. The board boots from eMMC.
 
-To build a PREEMPT_RT kernel, run `rt_change.sh` instead of (or after) step 2.
+## 8. Optional: Build the RT kernel
+
+To build a PREEMPT_RT kernel, run [rt_change.sh](rt_change.sh) instead of (or after) step 2. It converts the existing SDK to the RT version, so keep a copy if you need the stock SDK or the non-RT version.
 
 ```
-./rt_change.sh /path/to/ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03
+./rt_change.sh [path chosen in step 1]
 ```
 
-Build the kernel with `./build.sh kernel-rt`. `./build.sh kernel` will fail. `./build.sh all` builds the RT kernel too.
+Then start again from step 3. Once booted, running `uname -r` on the board shows `6.18.38-rt`.
 
-On the board, `uname -r` will show `6.18.38-rt`.
+To build only the Linux kernel, use `./build.sh kernel-rt` instead of `build.sh kernel`.
 
 ## 9. Optional: GPU display mode
 
-The image boots in Weston mode: Weston draws the display on the CPU. In GPU mode, labwc draws it on the PowerVR GPU instead. Both are in the root filesystem built in step 3.
+By default, the Weston compositor shows the screen on the connected display, and Weston draws it on the CPU.
 
-Switch to GPU display mode on the board:
+Drawing the screen on the GPU instead reduces the CPU load. To do this, switch the board from Weston mode to GPU mode by running the following command in the board's shell after it boots.
 
 ```
 sudo display-mode gpu
 ```
 
-The switch takes effect immediately and is kept across reboots. `sudo display-mode weston` switches back, and `display-mode` without an argument prints the current mode.
+In GPU mode, the labwc compositor draws the screen on the board's PowerVR GPU instead of Weston. GPU mode is already in the root filesystem built in step 3, so there is no need to rebuild or reflash.
 
-What renders where:
+The switch takes effect immediately and is kept across reboots. `sudo display-mode weston` switches back to Weston mode, and `display-mode` without an argument prints the current mode.
+
+The table below shows what renders the compositor and each kind of application. Applications that show something on screen must use the Wayland protocol.
 
 | | Weston mode | GPU mode |
 |---|---|---|
@@ -178,68 +195,66 @@ What renders where:
 | GLES 2 app | CPU | GPU |
 | Vulkan app | CPU | GPU |
 
-To check that the GPU is in use, look for PowerVR in labwc's renderer line:
+To check that the GPU is in use, look for PowerVR in labwc's renderer line by running the following on the board.
 ```
 journalctl -b -t labwc | grep "GL renderer"
 ```
 
-### Other users
-
-Users other than `mango` can reach the display socket, in either mode, once they are in the `render` group (after logging in again):
+Users other than `mango` can access the Wayland display socket in either mode once they are added to the `render` group.
+This lets other users run Wayland applications on the display as well.
 
 ```
 sudo usermod -aG render <user>
 ```
 
-## 10. Optional: audio event recognition
+## 10. Optional: Audio event recognition
 
-Audio event recognition listens to a USB microphone, recognizes sounds such as sirens, alarms and breaking glass, shows them on the LCD and sends MQTT notifications to subscribers. Build it into the image with:
+Audio event recognition listens to a USB microphone and recognizes sounds such as sirens, alarms and breaking glass. When a sound of interest occurs, it can show it on the screen and send a notification to the user's devices.
+
+After running `./build.sh all`, run the following command before flashing the SD card to include this feature in the image.
 
 ```
 ./build.sh aer
 ```
 
-Then flash the SD card as in step 4. It is installed but not started; see [aer README](aer-README.md) for starting it, configuration, notifications and `aer optimize`.
+The feature is disabled when the board first boots, so run the command that starts AER to have the board recognize audio events. For how to start it, configuration, notifications and `aer optimize`, see the [audio event recognition manual](aer-README.md).
 
-## 11. Optional: prioritize systemd services
+## 11. Optional: Optimize systemd services
 
-Two scripts lower the average and worst-case latency of chosen systemd services, including custom services:
+The following tools on the board lower the average and worst-case latency of chosen systemd services.
 
-- `rt-sched` runs a service with real-time scheduling, so it preempts normal tasks.
-- `cpu-partition` reserves CPUs for chosen services and moves every other process and the interrupts to the remaining CPUs.
+- `rt-sched` runs a service with real-time scheduling, so the scheduler favors it over other tasks.
+- `cpu-partition` dedicates specific CPU cores to the chosen services and moves other processes and interrupts to the remaining cores.
 
-The scripts are installed with audio event recognition, so build and flash the image with it as in step 10. On the board, audio event recognition must be disabled while you use the scripts for your own services:
+These scripts are installed with audio event recognition, so build and flash the image with audio event recognition included, as in step 10. If you are using audio event recognition, turn off its optimization (`aer default`) before using these tools.
 
-```
-sudo aer default
-sudo aer disable
-```
-
-Then apply the scripts to your services:
+Run the following commands on the board to optimize the systemd services you want.
 
 ```
 sudo rt-sched apply my-app.service
 sudo cpu-partition apply my-app.service
 ```
 
-By default, `rt-sched` uses SCHED_FIFO priority 50, and `cpu-partition` gives the services CPUs 1-3 and puts everything else on CPU 0. Choose other values with the options:
+By default, `rt-sched` uses SCHED_FIFO priority 50, and `cpu-partition` gives the services CPUs 1-3 and puts everything else on CPU 0. Use the options to choose other values.
 
 ```
 sudo rt-sched --policy rr --priority 30 apply my-app.service
+
 sudo cpu-partition --isolated 2-3 --housekeeping 0-1 apply my-app.service
 ```
 
-Both restart the services they change, take effect immediately and are kept across reboots.
+Both scripts restart the services they change. Changes take effect immediately and are kept across reboots.
 
 | Command | Effect |
 |---|---|
-| `rt-sched status`, `cpu-partition status` | show what is applied |
-| `sudo rt-sched remove <service>`, `sudo cpu-partition remove <service>` | undo for one service |
-| `sudo rt-sched reset`, `sudo cpu-partition reset` | undo for all services |
+| `sudo rt-sched apply <service>`, `sudo cpu-partition apply <service>` | Apply to a service. |
+| `rt-sched status`, `cpu-partition status` | Show what is applied. |
+| `sudo rt-sched remove <service>`, `sudo cpu-partition remove <service>` | Undo for one service. |
+| `sudo rt-sched reset`, `sudo cpu-partition reset` | Undo for all services. |
 
 ## Changelog
 
-Details on how each part of the port was implemented:
+Details on how each part of the port was implemented.
 
 | File | Contents |
 |---|---|
@@ -256,3 +271,14 @@ Details on how each part of the port was implemented:
 | [audio-event-recognition.md](changelog/audio-event-recognition.md) | Audio event recognition |
 | [aer-optimization.md](changelog/aer-optimization.md) | Audio event recognition optimization |
 | [optimization.md](changelog/optimization.md) | Prioritizing systemd services |
+
+## Repository Layout
+
+| Directory | Contents |
+|---|---|
+| [patches/](patches/) | Patches to stock SDK files, applied by [apply_change.sh](apply_change.sh). |
+| [overlay/](overlay/) | Files that are not in the stock SDK, copied into it by [apply_change.sh](apply_change.sh). |
+| [changed_files/](changed_files/) | Files that were modified or added. (For reference) |
+| [original_files/](original_files/) | Files from the stock SDK or the 2023 version that were modified. (For reference) |
+| [diffs/](diffs/) | Diffs between [original_files/](original_files/) and [changed_files/](changed_files/). (For reference) |
+| [changelog/](changelog/) | Documentation on how the porting was implemented. (For reference) |
