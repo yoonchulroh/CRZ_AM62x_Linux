@@ -11,6 +11,7 @@ SDK를 받아 직접 빌드하지 않고 prebuilt 이미지를 사용할 수도 
 ## 목차
 
 - [준비물](#준비물)
+- [명령 표기](#명령-표기)
 - [선택 사항: prebuilt 이미지 사용](#선택-사항-prebuilt-이미지-사용)
 - [0. 호스트 설정](#0-호스트-설정)
 - [1. baseline SDK 받기](#1-baseline-sdk-받기)
@@ -36,6 +37,21 @@ SDK를 받아 직접 빌드하지 않고 prebuilt 이미지를 사용할 수도 
 - Ethernet 케이블: 보드를 로컬 네트워크에 연결해야 하는 경우에 필요합니다.
 - BSD101WX1-300 LCD 패널과 케이블: 화면 출력과 터치 입력을 사용하는 경우에 필요합니다.
 
+## 명령 표기
+
+각 명령 앞의 프롬프트는 명령을 실행하는 위치를 나타냅니다. `$` 뒤의 부분만 입력하면 됩니다.
+
+| 프롬프트 | 실행 위치 |
+|---|---|
+| `user@host:~$` | 호스트 PC의 홈 디렉터리 |
+| `user@host:~/Downloads$` | 호스트 PC의 다운로드한 파일이 있는 디렉터리 |
+| `user@host:~/CRZ_AM62x_Linux$` | 호스트 PC의 clone된 repository |
+| `user@host:<SDK>$` | 호스트 PC의 SDK 디렉터리 |
+| `user@host:<SDK>/image$` | 호스트 PC의 SDK 디렉터리 안의 `image` 디렉터리 |
+| `mango@mango:~$` | 보드의 UART 콘솔 또는 SSH |
+
+`<SDK>`는 1단계에서 선택한 SDK 설치 경로입니다. prebuilt 이미지를 사용하는 경우에는 압축을 푼 디렉터리입니다. 명령에 있는 `<SDK>`는 실제 경로로 바꿔서 입력해야 합니다.
+
 ## 선택 사항: prebuilt 이미지 사용
 
 Linux용 prebuilt 이미지는 [Linux 이미지 (Google Drive)](https://drive.google.com/file/d/13gMc3Phf6UXaDf1wxTwukxQLitgI7yw5/view?usp=share_link) 에서 받을 수 있습니다.
@@ -44,7 +60,7 @@ Linux용 prebuilt 이미지는 [Linux 이미지 (Google Drive)](https://drive.go
 prebuilt 이미지를 사용한다면 1-3단계는 건너뛰어도 됩니다.
 호스트 PC에서 압축을 풉니다.
 ```
-tar xzf Linux-image.tar.gz
+user@host:~/Downloads$ tar xzf Linux-image.tar.gz
 ```
 
 압축을 풀면 `image` 디렉터리만 생성됩니다. 이후 4단계부터 진행합니다(eMMC에 설치하는 경우 7단계부터 진행합니다).
@@ -58,9 +74,9 @@ tar xzf Linux-image.tar.gz
 [setup_host.sh](setup_host.sh)는 필요한 패키지를 설치하는 일회성 설정 스크립트입니다.
 sudo 권한과 인터넷 연결이 필요합니다.
 ```
-git clone https://github.com/yoonchulroh/CRZ_AM62x_Linux.git
-cd CRZ_AM62x_Linux
-./setup_host.sh
+user@host:~$ git clone https://github.com/yoonchulroh/CRZ_AM62x_Linux.git
+user@host:~$ cd CRZ_AM62x_Linux
+user@host:~/CRZ_AM62x_Linux$ ./setup_host.sh
 ```
 
 호스트 PC마다 한 번만 실행하면 됩니다.
@@ -76,9 +92,9 @@ cd CRZ_AM62x_Linux
 파일을 다운로드한 후 installer를 실행합니다.
 
 ```
-chmod +x ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
+user@host:~/Downloads$ chmod +x ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
 
-./ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
+user@host:~/Downloads$ ./ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
 ```
 
 installer 프롬프트에서 SDK를 설치할 경로를 선택합니다. 이 경로는 다음 단계에서 사용합니다.
@@ -88,7 +104,7 @@ installer 프롬프트에서 SDK를 설치할 경로를 선택합니다. 이 경
 다음 스크립트를 실행하여 원본 TI SDK를 CRZ 보드용으로 변환합니다. 이 스크립트는 CRZ 보드용 SDK에서 사용되지 않는 부분을 삭제하는 등 SDK를 직접 수정합니다. 따라서 원래 버전이 필요하다면 SDK의 복사본을 보관해 두어야 합니다.
 
 ```
-./apply_change.sh [1단계에서 선택한 경로]
+user@host:~/CRZ_AM62x_Linux$ ./apply_change.sh <SDK>
 ```
 
 스크립트는 `Rules.make`의 `TI_SDK_PATH`를 지정한 경로로 설정합니다. 나중에 SDK를 옮기면 이 값을 직접 수정해야 합니다.
@@ -96,8 +112,8 @@ installer 프롬프트에서 SDK를 설치할 경로를 선택합니다. 이 경
 ## 3. 이미지 빌드
 
 ```
-cd [1단계에서 선택한 경로]
-./build.sh all
+user@host:~/CRZ_AM62x_Linux$ cd <SDK>
+user@host:<SDK>$ ./build.sh all
 ```
 
 `all`은 다음 순서로 빌드합니다.
@@ -116,8 +132,8 @@ rootfs 단계에서는 sudo 비밀번호를 입력받은 후, target root filesy
 호스트 PC에 SD 카드를 연결한 후, `image` 디렉터리에서 스크립트를 실행합니다. 이때 sudo로 스크립트를 실행해야 합니다. 주어진 저장 장치 목록에서 SD 카드의 장치 번호를 선택합니다. 선택한 드라이브의 모든 데이터가 지워지므로, 해당 장치를 지워도 괜찮은지 반드시 다시 확인하십시오.
 
 ```
-cd image
-sudo ./create-sdcard_ubuntu.sh
+user@host:<SDK>$ cd image
+user@host:<SDK>/image$ sudo ./create-sdcard_ubuntu.sh
 ```
 
 ## 5. 부팅
@@ -126,7 +142,7 @@ sudo ./create-sdcard_ubuntu.sh
 
 Host PC에 보드가 UART 모듈을 통해 연결되어 있다면, 보드의 UART 콘솔에 접속할 수 있습니다. Picocom을 사용할 경우 다음 명령을 실행하면 됩니다.
 ```
-sudo picocom -b 115200 /dev/[UART FILE - ttyUSB0 등]
+user@host:~$ sudo picocom -b 115200 /dev/[UART FILE - ttyUSB0 등]
 ```
 
 부팅이 끝나면 로그인 프롬프트가 나타납니다. `root` / `root` 또는 `mango` / `mango`로 로그인하면 보드의 Linux shell을 사용할 수 있습니다.
@@ -140,7 +156,7 @@ U-Boot를 거치는 것에 비해 부팅 시간을 줄일 수 있습니다. 다�
 
 다음 명령을 실행하여 이미지가 falcon mode를 사용하도록 합니다. falcon을 빌드하기 전에 `./build.sh all`(또는 `./build.sh kernel`)을 최소 한 번 실행해야 합니다.
 ```
-./build.sh falcon
+user@host:<SDK>$ ./build.sh falcon
 ```
 4단계와 같이 SD 카드에 flash하고 보드를 부팅합니다.
 
@@ -151,8 +167,8 @@ U-Boot를 거치는 것에 비해 부팅 시간을 줄일 수 있습니다. 다�
 eMMC를 flash하는 SD 카드를 만듭니다. 4단계와 같이 목록에서 SD 카드의 장치 번호를 선택합니다.
 
 ```
-cd image
-sudo ./make_auto_eMMC_fuse_SD.sh
+user@host:<SDK>$ cd image
+user@host:<SDK>/image$ sudo ./make_auto_eMMC_fuse_SD.sh
 ```
 
 SD 카드로 부팅하도록 SW1을 ON-ON-ON-OFF로 설정합니다.
@@ -165,7 +181,7 @@ SD 카드가 연결된 보드를 부팅한 뒤 UART 콘솔에서 `root`로 로�
 PREEMPT_RT kernel을 빌드하려면 2단계 대신(또는 2단계 이후에) [rt_change.sh](rt_change.sh)를 실행합니다. 기존 SDK를 RT 버전으로 변환하므로, 원본 SDK 또는 non-RT 버전이 필요하다면 복사본을 보관해 두어야 합니다.
 
 ```
-./rt_change.sh [1단계에서 선택한 경로] 
+user@host:~/CRZ_AM62x_Linux$ ./rt_change.sh <SDK>
 ```
 
 이후 3단계부터 다시 시작하면 됩니다. 부팅을 했을 때 보드에서 `uname -r`을 실행하면 `6.18.38-rt`가 표시됩니다.
@@ -179,7 +195,7 @@ Linux kernel만을 빌드할 경우, `build.sh kernel` 대신 `./build.sh kernel
 GPU를 사용하여 화면을 그리면 CPU에 가해지는 부하를 줄일 수 있습니다. 이를 위해서 보드를 Weston 모드에서 GPU 모드로 전환할 수 있습니다. 보드를 부팅한 뒤 보드의 shell에서 아래 명령을 실행하면 됩니다.
 
 ```
-sudo display-mode gpu
+mango@mango:~$ sudo display-mode gpu
 ```
 
 GPU mode에서는 Weston 대신 labwc compositor가 보드의 PowerVR GPU로 화면을 그립니다. GPU mode는 3단계에서 빌드한 root filesystem에 포함되어 있기 때문에, 빌드 또는 flash 과정을 다시 할 필요는 없습니다.
@@ -197,14 +213,14 @@ Compositor와 각 애플리케이션의 렌더링에 쓰이는 장치는 아래�
 
 GPU가 사용되고 있는지 확인하려면 labwc의 renderer 줄에서 PowerVR을 찾습니다. 보드에서 아래의 명령을 실행하면 됩니다.
 ```
-journalctl -b -t labwc | grep "GL renderer"
+mango@mango:~$ journalctl -b -t labwc | grep "GL renderer"
 ```
 
 `mango` 이외의 사용자도 `render` 그룹에 추가되면 어느 mode에서든 Wayland display socket에 접근할 수 있습니다.
 따라서 다른 사용자들도 Wayland 애플리케이션을 실행해 디스플레이에 표시할 수 있습니다.
 
 ```
-sudo usermod -aG render <user>
+mango@mango:~$ sudo usermod -aG render <user>
 ```
 
 ## 10. 선택 사항: audio event recognition
@@ -214,13 +230,13 @@ audio event recognition은 USB 마이크 입력을 듣고 사이렌, 경보, 유
 `./build.sh all`을 실행한 뒤, SD 카드에 플래시 하기 전 다음 명령을 실행하여 이 기능을 이미지에 포함시킬 수 있습니다.
 
 ```
-./build.sh aer
+user@host:<SDK>$ ./build.sh aer
 ```
 
 처음 부팅된 보드에서는 이 기능이 비활성화되어 있습니다. 아래 명령을 보드에서 실행하면 오디오 이벤트 인식 기능이 시작됩니다.
 
 ```
-sudo aer enable
+mango@mango:~$ sudo aer enable
 ```
 
 실행 방법, 설정, 알림, `aer optimize`에 대해서는 [오디오 이벤트 인식 매뉴얼](aer-README-ko.md)을 참고하십시오.
@@ -237,16 +253,16 @@ sudo aer enable
 보드에서 다음 명령을 실행해 원하는 systemd 서비스에 최적화를 적용합니다.
 
 ```
-sudo rt-sched apply my-app.service
-sudo cpu-partition apply my-app.service
+mango@mango:~$ sudo rt-sched apply my-app.service
+mango@mango:~$ sudo cpu-partition apply my-app.service
 ```
 
 기본적으로 `rt-sched`는 SCHED_FIFO 우선순위 50을 사용하며, `cpu-partition`은 서비스에 CPU 1-3을 할당하고 나머지는 모두 CPU 0에 둡니다. 다른 값은 옵션으로 지정할 수 있습니다.
 
 ```
-sudo rt-sched --policy rr --priority 30 apply my-app.service
+mango@mango:~$ sudo rt-sched --policy rr --priority 30 apply my-app.service
 
-sudo cpu-partition --isolated 2-3 --housekeeping 0-1 apply my-app.service
+mango@mango:~$ sudo cpu-partition --isolated 2-3 --housekeeping 0-1 apply my-app.service
 ```
 
 두 스크립트 모두 변경한 서비스를 재시작하며, 즉시 적용되고 재부팅 후에도 유지됩니다.

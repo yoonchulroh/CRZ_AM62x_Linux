@@ -6,18 +6,20 @@ audio event recognition 기능은 USB 마이크 입력을 받아 YAMNet으로 �
 
 보드에 USB 마이크(UAC)가 연결되어 있어야 하며, 이더넷을 통해 사용자 기기가 보드에 접근할 수 있어야 합니다. 첫 빌드에는 호스트에서 인터넷 연결이 필요합니다.
 
+아래 명령에서 `user@host:<SDK>$`는 호스트 PC의 SDK 디렉터리([메인 매뉴얼](README-ko.md) 1단계에서 선택한 경로)를, `mango@mango:~$`는 보드를 나타냅니다. `$` 뒤의 부분만 입력하면 됩니다.
+
 ## 1. 빌드
 
 `./build.sh all`을 실행한 뒤, SD 카드에 플래시 하기 전 다음 명령을 실행하여 이 기능을 이미지에 추가시킬 수 있습니다. 이렇게 만들어진 이미지를 SD 카드에 flash하면 보드에서 이 기능을 사용할 수 있게 됩니다. 
 
 ```
-./build.sh aer
+user@host:<SDK>$ ./build.sh aer
 ```
 
 이미지에서 기능을 제거하려면 다음을 실행합니다.
 
 ```
-./build.sh aer-remove
+user@host:<SDK>$ ./build.sh aer-remove
 ```
 
 ## 2. 마이크 설정
@@ -25,7 +27,7 @@ audio event recognition 기능은 USB 마이크 입력을 받아 YAMNet으로 �
 보드에 USB 마이크를 연결한 뒤, 보드에서 다음 명령을 실행하여 마이크 이름을 확인합니다.
 
 ```
-arecord -l
+mango@mango:~$ arecord -l
 ```
 
 출력에서 USB 마이크에 해당하는 줄을 찾습니다. 대괄호 안에 있는 이름이 마이크 이름입니다.
@@ -86,8 +88,8 @@ class index 목록은 `/opt/audio-event/yamnet_class_map.csv`에 있습니다. �
 ## 6. 선택 사항: 최적화
 
 ```
-sudo aer optimize
-sudo aer default
+mango@mango:~$ sudo aer optimize
+mango@mango:~$ sudo aer default
 ```
 
 `aer optimize`는 인식을 더 빠르고 안정적으로 만듭니다.

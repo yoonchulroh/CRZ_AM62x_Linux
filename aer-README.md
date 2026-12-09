@@ -6,18 +6,20 @@ The audio event recognition feature takes input from a USB microphone and recogn
 
 You need a USB microphone (UAC) connected to the board, and user devices must be able to reach the board over Ethernet. The first build needs internet access on the host.
 
+In the commands below, `user@host:<SDK>$` means the SDK directory on the host PC (the path chosen in step 1 of the [main manual](README.md)), and `mango@mango:~$` means the board. Type only the part after `$`.
+
 ## 1. Build
 
 After running `./build.sh all`, run the following command before flashing the SD card to add this feature to the image. Flash the resulting image to the SD card to use the feature on the board.
 
 ```
-./build.sh aer
+user@host:<SDK>$ ./build.sh aer
 ```
 
 To remove the feature from the image, run:
 
 ```
-./build.sh aer-remove
+user@host:<SDK>$ ./build.sh aer-remove
 ```
 
 ## 2. Set the microphone
@@ -25,7 +27,7 @@ To remove the feature from the image, run:
 Connect the USB microphone to the board, then run the following command on the board to find the microphone's name.
 
 ```
-arecord -l
+mango@mango:~$ arecord -l
 ```
 
 Find the line for the USB microphone in the output. The name in square brackets is the microphone's name.
@@ -86,8 +88,8 @@ Class indices are listed in `/opt/audio-event/yamnet_class_map.csv`. There are 5
 ## 6. Optional: Optimize
 
 ```
-sudo aer optimize
-sudo aer default
+mango@mango:~$ sudo aer optimize
+mango@mango:~$ sudo aer default
 ```
 
 `aer optimize` makes recognition faster and steadier.

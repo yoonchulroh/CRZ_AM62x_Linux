@@ -11,6 +11,7 @@ You can also use a prebuilt image instead of downloading the SDK and building it
 ## Table of Contents
 
 - [Requirements](#requirements)
+- [Command notation](#command-notation)
 - [Optional: Using the prebuilt image](#optional-using-the-prebuilt-image)
 - [0. Set up the host](#0-set-up-the-host)
 - [1. Get the baseline SDK](#1-get-the-baseline-sdk)
@@ -36,6 +37,21 @@ You can also use a prebuilt image instead of downloading the SDK and building it
 - Ethernet cable: needed if the board has to be connected to the local network.
 - BSD101WX1-300 LCD panel and cable: needed for display output and touch input.
 
+## Command notation
+
+The prompt in front of each command shows where to run it. Type only the part after `$`.
+
+| Prompt | Where to run |
+|---|---|
+| `user@host:~$` | Host PC, home directory |
+| `user@host:~/Downloads$` | Host PC, directory holding the downloaded file |
+| `user@host:~/CRZ_AM62x_Linux$` | Host PC, this repository (cloned in step 0) |
+| `user@host:<SDK>$` | Host PC, SDK directory |
+| `user@host:<SDK>/image$` | Host PC, `image` directory inside the SDK directory |
+| `mango@mango:~$` | Board, over the UART console or SSH |
+
+`<SDK>` is the path chosen for the SDK in step 1. If you use the prebuilt image, it is the directory where you extracted the archive. Replace `<SDK>` in the commands with the real path.
+
 ## Optional: Using the prebuilt image
 
 The prebuilt Linux image is available at [Linux image (Google Drive)](https://drive.google.com/file/d/13gMc3Phf6UXaDf1wxTwukxQLitgI7yw5/view?usp=share_link).
@@ -44,7 +60,7 @@ The prebuilt Linux image is available at [Linux image (Google Drive)](https://dr
 If you use the prebuilt image, you can skip steps 1-3.
 Extract the archive on the host PC.
 ```
-tar xzf Linux-image.tar.gz
+user@host:~/Downloads$ tar xzf Linux-image.tar.gz
 ```
 
 This creates only the `image` directory. Then continue from step 4 (or from step 7 when installing to eMMC).
@@ -58,9 +74,9 @@ The host PC is assumed to be Ubuntu 22.04 (x86_64).
 [setup_host.sh](setup_host.sh) is a one-time setup script that installs the required packages.
 It needs sudo and internet access.
 ```
-git clone https://github.com/yoonchulroh/CRZ_AM62x_Linux.git
-cd CRZ_AM62x_Linux
-./setup_host.sh
+user@host:~$ git clone https://github.com/yoonchulroh/CRZ_AM62x_Linux.git
+user@host:~$ cd CRZ_AM62x_Linux
+user@host:~/CRZ_AM62x_Linux$ ./setup_host.sh
 ```
 
 It only has to be run once per host PC.
@@ -76,9 +92,9 @@ This file works for both Linux and Linux-RT.
 Once the download finishes, run the installer.
 
 ```
-chmod +x ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
+user@host:~/Downloads$ chmod +x ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
 
-./ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
+user@host:~/Downloads$ ./ti-processor-sdk-linux-am62xx-evm-12.01.00.05.03-Linux-x86-Install.bin
 ```
 
 At the installer prompt, choose where to install the SDK. This path is used in the next steps.
@@ -88,7 +104,7 @@ At the installer prompt, choose where to install the SDK. This path is used in t
 Run the following script to convert the stock TI SDK for the CRZ board. The script modifies the SDK in place, for example by deleting the parts the CRZ board does not use. Keep a copy of the SDK if you need the stock version.
 
 ```
-./apply_change.sh [path chosen in step 1]
+user@host:~/CRZ_AM62x_Linux$ ./apply_change.sh <SDK>
 ```
 
 The script sets `TI_SDK_PATH` in `Rules.make` to the given path. If you move the SDK later, update this value manually.
@@ -96,8 +112,8 @@ The script sets `TI_SDK_PATH` in `Rules.make` to the given path. If you move the
 ## 3. Build the image
 
 ```
-cd [path chosen in step 1]
-./build.sh all
+user@host:~/CRZ_AM62x_Linux$ cd <SDK>
+user@host:<SDK>$ ./build.sh all
 ```
 
 `all` builds, in order:
@@ -116,8 +132,8 @@ It then asks you to select a region. When asked to exit, run `exit` to finish th
 Connect the SD card to the host PC, then run the script from the `image` directory with sudo. Pick the SD card's device number from the list of storage devices. Everything on the selected drive is erased, so double-check that the device is safe to erase.
 
 ```
-cd image
-sudo ./create-sdcard_ubuntu.sh
+user@host:<SDK>$ cd image
+user@host:<SDK>/image$ sudo ./create-sdcard_ubuntu.sh
 ```
 
 ## 5. Boot
@@ -126,7 +142,7 @@ Set SW1 on the board to ON-ON-ON-OFF. Insert the SD card into the board and turn
 
 If the board is connected to the host PC through a UART module, you can access the board's UART console. With picocom, run:
 ```
-sudo picocom -b 115200 /dev/[UART FILE - e.g. ttyUSB0]
+user@host:~$ sudo picocom -b 115200 /dev/[UART FILE - e.g. ttyUSB0]
 ```
 
 When booting finishes, a login prompt appears. Log in as `root` / `root` or `mango` / `mango` to use the board's Linux shell.
@@ -140,7 +156,7 @@ This shortens boot time compared with going through U-Boot, but the U-Boot conso
 
 Run the following command to make the image use falcon mode. Run `./build.sh all` (or `./build.sh kernel`) at least once before building falcon.
 ```
-./build.sh falcon
+user@host:<SDK>$ ./build.sh falcon
 ```
 Flash the SD card as in step 4 and boot the board.
 
@@ -151,8 +167,8 @@ To go back to the normal boot through U-Boot, run `./build.sh uboot` (or `./buil
 Create an SD card that flashes the eMMC. As in step 4, pick the SD card's device number from the list.
 
 ```
-cd image
-sudo ./make_auto_eMMC_fuse_SD.sh
+user@host:<SDK>$ cd image
+user@host:<SDK>/image$ sudo ./make_auto_eMMC_fuse_SD.sh
 ```
 
 Set SW1 to ON-ON-ON-OFF to boot from the SD card.
@@ -165,7 +181,7 @@ Then power off, remove the SD card, set SW1 to OFF-ON-ON-OFF and power on. The b
 To build a PREEMPT_RT kernel, run [rt_change.sh](rt_change.sh) instead of (or after) step 2. It converts the existing SDK to the RT version, so keep a copy if you need the stock SDK or the non-RT version.
 
 ```
-./rt_change.sh [path chosen in step 1]
+user@host:~/CRZ_AM62x_Linux$ ./rt_change.sh <SDK>
 ```
 
 Then start again from step 3. Once booted, running `uname -r` on the board shows `6.18.38-rt`.
@@ -179,7 +195,7 @@ By default, the Weston compositor shows the screen on the connected display, and
 Drawing the screen on the GPU instead reduces the CPU load. To do this, switch the board from Weston mode to GPU mode by running the following command in the board's shell after it boots.
 
 ```
-sudo display-mode gpu
+mango@mango:~$ sudo display-mode gpu
 ```
 
 In GPU mode, the labwc compositor draws the screen on the board's PowerVR GPU instead of Weston. GPU mode is already in the root filesystem built in step 3, so there is no need to rebuild or reflash.
@@ -197,14 +213,14 @@ The table below shows what renders the compositor and each kind of application. 
 
 To check that the GPU is in use, look for PowerVR in labwc's renderer line by running the following on the board.
 ```
-journalctl -b -t labwc | grep "GL renderer"
+mango@mango:~$ journalctl -b -t labwc | grep "GL renderer"
 ```
 
 Users other than `mango` can access the Wayland display socket in either mode once they are added to the `render` group.
 This lets other users run Wayland applications on the display as well.
 
 ```
-sudo usermod -aG render <user>
+mango@mango:~$ sudo usermod -aG render <user>
 ```
 
 ## 10. Optional: Audio event recognition
@@ -214,13 +230,13 @@ Audio event recognition listens to a USB microphone and recognizes sounds such a
 After running `./build.sh all`, run the following command before flashing the SD card to include this feature in the image.
 
 ```
-./build.sh aer
+user@host:<SDK>$ ./build.sh aer
 ```
 
 The feature is disabled when the board first boots. Run the following command on the board to start audio event recognition.
 
 ```
-sudo aer enable
+mango@mango:~$ sudo aer enable
 ```
 
 For how to start it, configuration, notifications and `aer optimize`, see the [audio event recognition manual](aer-README.md).
@@ -237,16 +253,16 @@ These scripts are installed with audio event recognition, so build and flash the
 Run the following commands on the board to optimize the systemd services you want.
 
 ```
-sudo rt-sched apply my-app.service
-sudo cpu-partition apply my-app.service
+mango@mango:~$ sudo rt-sched apply my-app.service
+mango@mango:~$ sudo cpu-partition apply my-app.service
 ```
 
 By default, `rt-sched` uses SCHED_FIFO priority 50, and `cpu-partition` gives the services CPUs 1-3 and puts everything else on CPU 0. Use the options to choose other values.
 
 ```
-sudo rt-sched --policy rr --priority 30 apply my-app.service
+mango@mango:~$ sudo rt-sched --policy rr --priority 30 apply my-app.service
 
-sudo cpu-partition --isolated 2-3 --housekeeping 0-1 apply my-app.service
+mango@mango:~$ sudo cpu-partition --isolated 2-3 --housekeeping 0-1 apply my-app.service
 ```
 
 Both scripts restart the services they change. Changes take effect immediately and are kept across reboots.
