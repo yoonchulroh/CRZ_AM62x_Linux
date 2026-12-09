@@ -10,7 +10,8 @@
 #   2. deleted_files.txt   delete stock files/dirs that am62x_20260918 lacks
 #   3. rename versioned source dirs to the names am62x_20260918 uses
 #   4. overlay/            copy in files that are not in the stock SDK
-#   5. point TI_SDK_PATH in Rules.make at the given SDK path
+#   5. point TI_SDK_PATH in Rules.make at the given SDK path, and replace the
+#      installer's fixed MAKE_JOBS with the host CPU count
 #
 # Everything is checked before anything is touched, so a failed check leaves
 # the SDK as it was. Re-running on an already converted SDK does nothing.
@@ -66,6 +67,10 @@ for d in makerules board-support board-support/prebuilt-images; do
 done
 grep -q '^export TI_SDK_PATH?=' "$SDK/Rules.make" ||
 	die "$SDK/Rules.make has no 'export TI_SDK_PATH?=' line; not a TI SDK Rules.make"
+# The TI installer writes the host's CPU count into MAKE_JOBS, so its value
+# differs between machines; it is rewritten in the last step, not by a patch.
+grep -q '^MAKE_JOBS=' "$SDK/Rules.make" ||
+	die "$SDK/Rules.make has no 'MAKE_JOBS=' line; not a TI SDK Rules.make"
 grep -Eq '^PLATFORM\??=am62xx-evm' "$SDK/Rules.make" ||
 	die "$SDK/Rules.make is not for am62xx-evm; this kit is for the AM62x SDK"
 [ -w "$SDK" ] && [ -w "$SDK/Rules.make" ] ||
@@ -148,6 +153,9 @@ cp -a "$HERE"/overlay/. "$SDK"/
 
 echo "==> setting TI_SDK_PATH to $SDK"
 sed -i "s|^export TI_SDK_PATH?=.*|export TI_SDK_PATH?=$SDK|" "$SDK/Rules.make"
+
+echo "==> setting MAKE_JOBS to the host CPU count (nproc)"
+sed -i 's|^MAKE_JOBS=.*|MAKE_JOBS?=$(shell nproc)|' "$SDK/Rules.make"
 
 echo
 echo "Done. Next:"

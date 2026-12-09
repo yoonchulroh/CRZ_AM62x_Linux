@@ -31,10 +31,8 @@
 +export PATH:=$(TI_SDK_PATH)/board-support/u-boot-build/a53/tools:$(PATH)
 +
  #Default CC value to be used when cross compiling.  This is so that the
-@@ -83,4 +82,4 @@
+@@ -83,3 +82,3 @@
  
 -MAKE_ALL_TARGETS?= arm-benchmarks cryptodev u-boot u-boot-snagboot linux linux-dtbs ti-img-rogue-driver jailhouse linux-extras linux-extras-dtbs u-boot-extras
 +MAKE_ALL_TARGETS?= u-boot linux linux-dtbs
  
--MAKE_JOBS=32
-+MAKE_JOBS?=$(shell nproc)
