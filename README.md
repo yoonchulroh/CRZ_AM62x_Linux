@@ -31,7 +31,7 @@ You can also use a prebuilt image instead of downloading the SDK and building it
 
 - CRZ AM62x board
 - SD card: at least 16GB.
-- Host PC: x86_64, Ubuntu 22.04 or later, with internet access.
+- Host PC: Ubuntu 22.04, with internet access.
 - UART module and cables: for accessing the board console over UART.
 - Ethernet cable: needed if the board has to be connected to the local network.
 - BSD101WX1-300 LCD panel and cable: needed for display output and touch input.
