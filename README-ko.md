@@ -54,8 +54,8 @@ SDK를 받아 직접 빌드하지 않고 prebuilt 이미지를 사용할 수도 
 
 ## 선택 사항: prebuilt 이미지 사용
 
-Linux용 prebuilt 이미지는 [Linux 이미지 (Google Drive)](https://drive.google.com/file/d/13gMc3Phf6UXaDf1wxTwukxQLitgI7yw5/view?usp=share_link) 에서 받을 수 있습니다.
-(Linux-RT: [Linux-RT 이미지 (Google Drive)](https://drive.google.com/file/d/1MY-jPjhDa9R62rHpDP385txS5_OeqBPc/view?usp=sharing))
+Linux용 prebuilt 이미지는 [Linux 이미지 (Google Drive)](https://drive.google.com/file/d/1ZWxl33pBdfMH5PLiIpvFNLsgj9W4m8IR/view?usp=sharing) 에서 받을 수 있습니다.
+(Linux-RT: [Linux-RT 이미지 (Google Drive)](https://drive.google.com/file/d/1WQJnkxnO-5k-AAwkMxk_y1lxFeJAN-Pa/view?usp=sharing))
 
 prebuilt 이미지를 사용한다면 1-3단계는 건너뛰어도 됩니다.
 호스트 PC에서 압축을 풉니다.
