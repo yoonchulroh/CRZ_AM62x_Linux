@@ -259,6 +259,7 @@
 &sdhci1 {
 	/delete-property/ vmmc-supply;
 	/delete-property/ vqmmc-supply;
+	no-1-8-v;
 };
 
 &cpsw3g {
