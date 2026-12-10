@@ -54,8 +54,8 @@ The prompt in front of each command shows where to run it. Type only the part af
 
 ## Optional: Using the prebuilt image
 
-The prebuilt Linux image is available at [Linux image (Google Drive)](https://drive.google.com/file/d/1ZWxl33pBdfMH5PLiIpvFNLsgj9W4m8IR/view?usp=sharing).
-(Linux-RT: [Linux-RT image (Google Drive)](https://drive.google.com/file/d/1WQJnkxnO-5k-AAwkMxk_y1lxFeJAN-Pa/view?usp=sharing))
+The prebuilt Linux image is available at [Linux image (Google Drive)](https://drive.google.com/file/d/1D2qRSguTw6jyhZCQrZJ1myTCGccb-PlI/view?usp=sharing).
+(Linux-RT: [Linux-RT image (Google Drive)](https://drive.google.com/file/d/1A7jsYUeAupoO0yWorMq08148Ph9CSwry/view?usp=sharing))
 
 If you use the prebuilt image, you can skip steps 1-3.
 Extract the archive on the host PC.
