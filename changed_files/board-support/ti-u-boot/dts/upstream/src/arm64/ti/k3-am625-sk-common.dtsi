@@ -197,6 +197,7 @@
 &sdhci1 {
 	vmmc-supply = <&vdd_mmc1>;
 	vqmmc-supply = <&vdd_sd_dv>;
+	no-1-8-v;
 };
 
 &cpsw3g {
